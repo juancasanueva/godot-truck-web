@@ -1,0 +1,228 @@
+---
+import { CONTROLS, GODOT, REPO, ZIP } from '../data/game';
+import Command from './Command.astro';
+import Keys from './Keys.astro';
+import Shot from './Shot.astro';
+---
+
+<section class="play" id="play" aria-labelledby="play-title">
+	<div class="fill">
+		<Shot name="night.jpg" alt="" sizes="max(100vw, 178vh)" />
+	</div>
+	<div class="paper holes sheet">
+		<h2 id="play-title">Get the game</h2>
+		<p class="lead">
+			There is no ready-made build yet. The game runs from its source with Godot 4.8, and both are free.
+		</p>
+		<ol>
+			<li>
+				<h3>Install Godot 4.8</h3>
+				<p><a class="alone" href={GODOT}>Download it from godotengine.org</a></p>
+			</li>
+			<li>
+				<h3>Fetch the source</h3>
+				<Command text={`git clone ${REPO}.git`} what="get the game" />
+				<p>Or <a href={ZIP}>download it as a zip file</a> and unpack it.</p>
+			</li>
+			<li>
+				<h3>Import its assets once</h3>
+				<p>In the folder of the game. This takes a couple of minutes.</p>
+				<Command text="godot --headless --path . --import" what="import the assets" />
+			</li>
+			<li>
+				<h3>Start it</h3>
+				<Command text="godot --path ." what="start the game" />
+			</li>
+		</ol>
+		<p class="hint">
+			If it stutters on integrated graphics, open Settings in the menu and set Picture to Light.
+		</p>
+		<p class="sr-only" role="status" id="copied"></p>
+	</div>
+	<div class="paper sheet">
+		<h2 id="controls">Controls</h2>
+		<table aria-labelledby="controls">
+			<thead>
+				<tr>
+					<td></td>
+					<th scope="col">Keyboard</th>
+					<th scope="col">Gamepad</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					CONTROLS.map(([what, keyboard, gamepad]) => (
+						<tr>
+							<th scope="row">{what}</th>
+							<td>
+								<Keys text={keyboard} />
+							</td>
+							<td>{gamepad ? <Keys text={gamepad} /> : <span class="sr-only">None</span>}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<style>
+	.play {
+		position: relative;
+		display: grid;
+		gap: 1.5rem;
+		padding: clamp(4rem, 9vw, 8rem) clamp(0.75rem, 5vw, 5.5rem) clamp(6rem, 16vw, 14rem);
+		background: #131b2c;
+	}
+
+	.sheet {
+		position: relative;
+		width: 100%;
+		max-width: 40rem;
+		padding: 2rem 1.25rem 2rem;
+	}
+
+	.holes {
+		padding-left: 2.5rem;
+	}
+
+	.sheet h2 {
+		font-size: clamp(2.375rem, 2rem + 1.6vw, 3.25rem);
+	}
+
+	.lead {
+		margin-top: 0.75rem;
+		font-size: 1.125rem;
+	}
+
+	ol {
+		counter-reset: step;
+		margin-top: 1.25rem;
+	}
+
+	li {
+		counter-increment: step;
+		position: relative;
+		padding: 0.875rem 0 1.125rem 2.25rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	li::before {
+		content: counter(step);
+		position: absolute;
+		left: 0;
+		top: 0.75rem;
+		font: 700 1.75rem/1.1 var(--sign);
+		color: var(--red-ink);
+	}
+
+	h3 {
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+
+	li p {
+		margin-top: 0.25rem;
+	}
+
+	a {
+		display: inline-block;
+		padding-block: 0.25rem;
+		color: var(--route-blue);
+		font-weight: 600;
+		text-underline-offset: 0.2em;
+	}
+
+	.alone {
+		padding-block: 0.6rem;
+	}
+
+	a:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	.hint {
+		padding-top: 0.875rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	table {
+		width: 100%;
+		margin-top: 0.75rem;
+		border-collapse: collapse;
+		line-height: 1.3;
+	}
+
+	thead th {
+		font: 600 1.25rem/1.2 var(--sign);
+		text-align: left;
+	}
+
+	th,
+	td {
+		padding: 0.5rem 0.5rem 0.5rem 0;
+		vertical-align: middle;
+	}
+
+	tbody tr {
+		border-top: 1px solid var(--rule);
+	}
+
+	tbody th {
+		width: 40%;
+		font-weight: 400;
+		text-align: left;
+	}
+
+	@media (min-width: 48rem) {
+		.sheet {
+			padding: 2.5rem 2.25rem;
+		}
+
+		.holes {
+			padding-left: 3.25rem;
+		}
+	}
+
+	@media (min-width: 72rem) {
+		.play {
+			grid-template-columns: minmax(0, 40rem) minmax(0, 34rem);
+			gap: 2.5rem;
+			align-items: start;
+			justify-content: space-between;
+		}
+
+		.sheet + .sheet {
+			margin-top: 6rem;
+		}
+	}
+</style>
+
+<script>
+	const said = document.getElementById('copied');
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+		let back = 0;
+		button.addEventListener('click', async () => {
+			let word = 'Copied';
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy ?? '');
+			} catch {
+				word = 'Failed';
+			}
+			button.textContent = word;
+			button.toggleAttribute('data-done', word === 'Copied');
+			// Emptied first, so that the same words are read out again.
+			if (said) {
+				said.textContent = '';
+				requestAnimationFrame(() => {
+					said.textContent = word === 'Copied' ? 'Command copied' : 'The browser did not allow copying';
+				});
+			}
+			clearTimeout(back);
+			back = window.setTimeout(() => {
+				button.textContent = 'Copy';
+				button.removeAttribute('data-done');
+			}, 2000);
+		});
+	}
+</script>

@@ -1,0 +1,33 @@
+---
+/** A capture of the game in modern formats. While the file is missing the box behind it stays plain. */
+import { Picture } from 'astro:assets';
+import { shot } from '../lib/shots';
+
+interface Props {
+	name: string;
+	alt: string;
+	sizes: string;
+	widths?: number[];
+	eager?: boolean;
+}
+
+const { name, alt, sizes, widths = [640, 960, 1280, 1920, 2560], eager = false } = Astro.props;
+const src = shot(name);
+const fitting = src ? [...new Set(widths.map((w) => Math.min(w, src.width)))] : [];
+---
+
+{
+	src && (
+		<Picture
+			src={src}
+			alt={alt}
+			sizes={sizes}
+			widths={fitting}
+			formats={['avif', 'webp']}
+			quality={60}
+			loading={eager ? 'eager' : 'lazy'}
+			fetchpriority={eager ? 'high' : 'auto'}
+			decoding="async"
+		/>
+	)
+}

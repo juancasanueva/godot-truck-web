@@ -1,0 +1,55 @@
+---
+import { REPO } from '../data/game';
+---
+
+<footer>
+	<div class="credits">
+		<p>Made with Godot 4.8 and Blender 5.3. The game is free to use, change and share under the MIT License.</p>
+		<p>
+			Ground, plants, rocks and skies are scans and photographs from <a href="https://polyhaven.com">Poly Haven</a>, under
+			CC0. Lettering is <a href="https://github.com/jpt/barlow">Barlow</a> by The Barlow Project Authors, under the SIL Open
+			Font License.
+		</p>
+		<p><a href={REPO}>Runaway Rind on GitHub</a></p>
+	</div>
+	<p class="last">Whoever finds any of it may keep it.</p>
+</footer>
+
+<style>
+	footer {
+		display: grid;
+		gap: 2.5rem 4rem;
+		padding: clamp(3rem, 6vw, 5rem) var(--edge);
+		background: var(--night);
+		color: #cfcabd;
+	}
+
+	.credits {
+		display: grid;
+		gap: 0.75rem;
+		max-width: 42rem;
+	}
+
+	a {
+		color: var(--cream);
+		text-underline-offset: 0.2em;
+	}
+
+	.credits p:last-child a {
+		display: inline-block;
+		padding-block: 0.625rem;
+		font-weight: 600;
+	}
+
+	.last {
+		font: 700 clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem) / 1.1 var(--sign);
+		color: var(--cream);
+	}
+
+	@media (min-width: 64rem) {
+		footer {
+			grid-template-columns: 1fr auto;
+			align-items: end;
+		}
+	}
+</style>

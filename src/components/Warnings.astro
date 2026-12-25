@@ -1,0 +1,71 @@
+---
+import { WARNINGS } from '../data/game';
+---
+
+<section class="warnings" aria-labelledby="warnings">
+	<h2 id="warnings">Red triangles warn of what comes next</h2>
+	<ul>
+		{
+			WARNINGS.map(({ kind, name, what }) => (
+				<li>
+					<svg aria-hidden="true" viewBox="-0.44 -0.51 0.88 0.77">
+						<use href={`#warn-${kind}`} x="-0.44" y="-0.51" width="0.88" height="0.77" />
+					</svg>
+					<div>
+						<h3>{name}</h3>
+						<p>{what}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.warnings {
+		padding: clamp(4rem, 8vw, 7rem) var(--edge);
+		background: var(--ink);
+		color: var(--cream);
+	}
+
+	h2 {
+		max-width: 18ch;
+	}
+
+	ul {
+		display: grid;
+		gap: 2.25rem clamp(1.5rem, 4vw, 4rem);
+		margin-top: clamp(2rem, 4vw, 3.5rem);
+	}
+
+	li {
+		display: grid;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 1.25rem;
+		align-items: center;
+	}
+
+	svg {
+		width: 100%;
+	}
+
+	h3 {
+		font-size: 1.625rem;
+	}
+
+	p {
+		margin-top: 0.25rem;
+	}
+
+	@media (min-width: 44rem) {
+		ul {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 70rem) {
+		ul {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+</style>

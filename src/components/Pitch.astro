@@ -1,0 +1,106 @@
+---
+import { LANDING } from '../data/game';
+import Shot from './Shot.astro';
+---
+
+<section class="pitch" aria-labelledby="pitch">
+	<div class="head">
+		<h2 id="pitch">Take the hills fast enough to fly</h2>
+		<div class="why">
+			<p>
+				Drive carefully and everything arrives. Gold needs nine tenths of the load within the time shown. For that you have to
+				take the hills fast enough to fly, and land well enough to have something left in the bed.
+			</p>
+			<p>
+				The engine is much stronger than the hills allow. Whoever holds the gas all the way comes down so hard that the
+				springs hit their stops, and every such crash throws part of the load off the truck.
+			</p>
+		</div>
+	</div>
+	<h3>To land a jump</h3>
+	<ol>
+		{
+			LANDING.map(({ shot, alt, text }, i) => (
+				<li>
+					<div class="frame">
+						<div class="fill">
+							<Shot name={shot} alt={alt} sizes="(min-width: 48rem) 34vw, 100vw" widths={[480, 640, 960, 1280]} />
+						</div>
+					</div>
+					<p>
+						<span class="number" aria-hidden="true">
+							{i + 1}
+						</span>
+						<span>{text}</span>
+					</p>
+				</li>
+			))
+		}
+	</ol>
+</section>
+
+<style>
+	.pitch {
+		padding-block: clamp(4rem, 9vw, 8rem) clamp(3.5rem, 7vw, 6rem);
+		background: var(--noon);
+	}
+
+	.head {
+		display: grid;
+		gap: 1.5rem clamp(2rem, 6vw, 6rem);
+		padding-inline: var(--edge);
+	}
+
+	.why {
+		display: grid;
+		gap: 1em;
+		max-width: 38rem;
+		font-size: 1.125rem;
+	}
+
+	h3 {
+		padding-inline: var(--edge);
+		margin-block: clamp(2.5rem, 5vw, 4.5rem) 1rem;
+		font-size: 1.75rem;
+	}
+
+	.frame {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		background: #8fa889;
+	}
+
+	li p {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.875rem;
+		padding: 1rem var(--edge) 2rem;
+		font-size: 1.125rem;
+		line-height: 1.45;
+	}
+
+	.number {
+		font: 700 3.25rem/0.8 var(--sign);
+		padding-top: 0.3rem;
+	}
+
+	@media (min-width: 48rem) {
+		.head {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: end;
+		}
+
+		ol {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		li p {
+			padding: 1.25rem clamp(1rem, 2.5vw, 2.5rem) 0;
+		}
+
+		li:first-child p {
+			padding-left: var(--edge);
+		}
+	}
+</style>

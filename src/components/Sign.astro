@@ -1,0 +1,23 @@
+---
+/** A trail sign that is a link, a button or a tab. Looks: styles/global.css. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+	title: string;
+	note?: string;
+	paint?: 'yellow' | 'white';
+	grade?: number;
+	size?: 'small' | 'large';
+} & (({ as?: 'a' } & HTMLAttributes<'a'>) | ({ as: 'button' } & HTMLAttributes<'button'>));
+
+const { as: Tag = 'a', title, note, paint = 'yellow', grade = 0, size = note ? 'large' : 'small', class: list, ...rest } =
+	Astro.props;
+---
+
+<Tag class:list={['sign', list]} data-paint={paint} data-grade={grade} data-size={size} {...rest as object}>
+	<span class="sign-face">
+		<span class="sign-title">{title}</span>
+		{note && <span class="sign-note">{note}</span>}
+		<slot />
+	</span>
+</Tag>

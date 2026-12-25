@@ -1,0 +1,27 @@
+---
+import Footer from '../components/Footer.astro';
+import Hauls from '../components/Hauls.astro';
+import Hero from '../components/Hero.astro';
+import Loads from '../components/Loads.astro';
+import Note from '../components/Note.astro';
+import Pitch from '../components/Pitch.astro';
+import Play from '../components/Play.astro';
+import WarningSymbols from '../components/WarningSymbols.astro';
+import Warnings from '../components/Warnings.astro';
+import { LINE, NAME } from '../data/game';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title={NAME} description={LINE}>
+	<WarningSymbols />
+	<Hero />
+	<main>
+		<Pitch />
+		<Loads />
+		<Hauls />
+		<Warnings />
+		<Note />
+		<Play />
+	</main>
+	<Footer />
+</Base>

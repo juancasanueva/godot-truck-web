@@ -1,0 +1,718 @@
+---
+/** The route sheet with the road of one haul, and the signposts to choose another from. */
+import { Image } from 'astro:assets';
+import { ENTRIES, REGIONS } from '../lib/hauls';
+import { AFTER, Drawing, pack, TALL, thumbnail, WIDE } from '../lib/profile';
+import { shot } from '../lib/shots';
+import Shot from './Shot.astro';
+import Sign from './Sign.astro';
+
+const first = ENTRIES[0]!;
+const drawing = new Drawing(first);
+const truck = shot('truck-side.png');
+const percent = (y: number) => `${(y / TALL) * 100}%`;
+const data = JSON.stringify(ENTRIES.map((entry) => ({ ...entry, heights: pack(entry.heights) }))).replaceAll('<', '\\u003c');
+---
+
+<section class="hauls" id="hauls" aria-labelledby="hauls-title">
+	<div class="back">
+		<div class="views">
+			{
+				REGIONS.map(({ region }, i) => (
+					<div class="view fill" data-region={region} data-on={i === 0 ? '' : undefined} hidden={i > 0}>
+						<Shot name={`region-${region}.jpg`} alt="" sizes="max(100vw, 178vh)" />
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<h2 id="hauls-title" class="over">Twenty-one hauls in seven regions</h2>
+
+	<div class="paper sheet" id="sheet">
+		<div class="title">
+			<h3 data-say="name">{first.name}</h3>
+			<p data-say="place">{first.place}</p>
+		</div>
+
+		<div class="drawing" id="drawing">
+			<svg class="road" viewBox={`0 0 ${WIDE} ${TALL}`} preserveAspectRatio="none" aria-hidden="true">
+				<path class="ground" d={drawing.ground()}></path>
+				<path class="posts" d={drawing.posts()}></path>
+				<path class="line" d={drawing.line()}></path>
+			</svg>
+			<div class="marks" id="marks" aria-hidden="true">
+				{
+					drawing.signs().map(({ kind, left, top }) => (
+						<svg class="mark" viewBox="-0.44 -0.51 0.88 0.77" style={`left:${left}%;top:${top}%`}>
+							<use href={`#warn-${kind}`} x="-0.44" y="-0.51" width="0.88" height="0.77" />
+						</svg>
+					))
+				}
+			</div>
+			<svg
+				class="flag"
+				id="flag"
+				viewBox="0 0 26 44"
+				aria-hidden="true"
+				style={`left:${(1 - AFTER) * 100}%;top:${percent(drawing.y(drawing.height(first.length)))}`}
+			>
+				<path d="M0 0h3v44h-3z" fill="#212433"></path>
+				<path d="M3 1h22v16h-22z" fill="#fbf8f0" stroke="#212433"></path>
+				<path d="M3 1h5.5v5.3h-5.5zM14 1h5.5v5.3h-5.5zM8.5 6.3h5.5v5.4h-5.5zM19.5 6.3h5.5v5.4h-5.5zM3 11.7h5.5v5.3h-5.5zM14 11.7h5.5v5.3h-5.5z" fill="#212433"></path>
+			</svg>
+			<div class="truck needs-js" id="truck">
+				{truck ? <Image src={truck} alt="" width={320} loading="lazy" /> : <span class="block" />}
+			</div>
+			<ol class="ticks" id="ticks" aria-hidden="true">
+				{drawing.ticks().map(({ metres, left }) => <li style={`left:${left}%`}>{metres ? metres : '0 m'}</li>)}
+			</ol>
+		</div>
+
+		<div class="drive needs-js">
+			<label for="along">Drive</label>
+			<input type="range" id="along" min="0" max={first.length} step="1" value="0" autocomplete="off" />
+			<p class="where" aria-hidden="true"><span id="where-along">0 m</span> <span id="where-up">start</span></p>
+		</div>
+
+		<dl class="facts">
+			<div class="broad"><dt>Region</dt><dd data-say="regionName">{first.regionName}</dd></div>
+			<div class="broad"><dt>Load</dt><dd data-say="load">{first.load}</dd></div>
+			<div class="broad"><dt>Hour and weather</dt><dd data-say="sky">{first.sky}</dd></div>
+			<div><dt>Length</dt><dd data-say="length">{Math.round(first.length)} m</dd></div>
+			<div><dt>Climb</dt><dd data-say="climb">{first.climb} m</dd></div>
+			<div><dt>Time for gold</dt><dd data-say="gold">{first.gold}</dd></div>
+		</dl>
+		<p class="scale" id="scale">Heights are drawn larger than lengths.</p>
+		<p class="sr-only" role="status" id="chosen"></p>
+	</div>
+
+	<div class="picker needs-js">
+		<p class="legend">
+			The tip of a sign tells how hard the road is: yellow, then <span>white-red-white</span>, then <span>white-blue-white</span>.
+		</p>
+		<div class="posts-row" id="posts-row">
+			{
+				REGIONS.map(({ region, name, hauls }) => (
+					<div class="post" role="group" aria-labelledby={`region-${region}`}>
+						<h3 class="plate" id={`region-${region}`}>
+							{name}
+						</h3>
+						{hauls.map(({ entry, index }) => (
+							<Sign
+								as="button"
+								type="button"
+								class="on-pole pick"
+								title={entry.name}
+								grade={entry.grade}
+								data-haul={index}
+								aria-pressed={index === 0 ? 'true' : 'false'}
+							>
+								<svg class="tiny" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+									<path d={thumbnail(entry)} />
+								</svg>
+							</Sign>
+						))}
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<noscript>
+		<div class="paper every">
+			<table>
+				<thead>
+					<tr><th scope="col">Haul</th><th scope="col">Region</th><th scope="col">Load</th><th scope="col">Length</th></tr>
+				</thead>
+				<tbody>
+					{
+						ENTRIES.map((entry) => (
+							<tr>
+								<th scope="row">{entry.name}</th>
+								<td>{entry.regionName}</td>
+								<td>{entry.load}</td>
+								<td>{Math.round(entry.length)} m</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</noscript>
+
+	<script type="application/json" id="haul-data" is:inline set:html={data} />
+</section>
+
+<style>
+	.hauls {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		padding: clamp(3.5rem, 7vw, 6rem) var(--edge) 0;
+		background: #46524f;
+	}
+
+	.back {
+		isolation: isolate;
+		position: absolute;
+		inset: 0;
+	}
+
+	.views {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		height: 100lvh;
+		max-height: 100%;
+		overflow: hidden;
+	}
+
+	.views::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background: rgb(12 14 10 / 0.2);
+	}
+
+	/* The new view fades in over the old one, which goes when it is covered. */
+	.view {
+		opacity: 0;
+		transition: opacity 0s 0.8s;
+	}
+
+	.view[data-on] {
+		z-index: 1;
+		opacity: 1;
+		transition: opacity 0.8s;
+	}
+
+	.hauls > :not(.back) {
+		position: relative;
+	}
+
+	h2::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: calc(-1 * clamp(3.5rem, 7vw, 6rem)) calc(-1 * var(--edge)) -6rem;
+		background: linear-gradient(rgb(12 14 10 / 0.62) 55%, transparent);
+	}
+
+	h2 {
+		isolation: isolate;
+	}
+
+	.sheet {
+		margin-top: clamp(1.5rem, 3vw, 2.5rem);
+		padding: clamp(1.25rem, 2.6vw, 2.25rem) 0 1.25rem;
+		scroll-margin-top: 0.75rem;
+	}
+
+	.title,
+	.drive,
+	.facts,
+	.scale {
+		padding-inline: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 1.25rem;
+	}
+
+	.title h3 {
+		font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+	}
+
+	.title p {
+		font-size: 1.125rem;
+	}
+
+	.drawing {
+		position: relative;
+		height: clamp(13rem, 25vw, 22rem);
+		overflow: hidden;
+		cursor: ew-resize;
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	:global(html:not(.js)) .drawing {
+		cursor: auto;
+	}
+
+	.road {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.road path {
+		vector-effect: non-scaling-stroke;
+	}
+
+	.ground {
+		fill: #cbbf9f;
+	}
+
+	.line,
+	.posts {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 3px;
+		stroke-linejoin: round;
+	}
+
+	.posts {
+		stroke-width: 2px;
+	}
+
+	.drawing :global(.mark) {
+		position: absolute;
+		width: clamp(1.5rem, 2.6vw, 2.125rem);
+		translate: -50% calc(-100% - 0.625rem);
+		overflow: visible;
+	}
+
+	.flag {
+		position: absolute;
+		width: clamp(1.125rem, 1.8vw, 1.625rem);
+		translate: 0 -100%;
+	}
+
+	.truck {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: clamp(3.25rem, 7.5vw, 7rem);
+		transform-origin: 0 0;
+		pointer-events: none;
+	}
+
+	.truck :global(img) {
+		width: 100%;
+		height: auto;
+	}
+
+	.block {
+		display: block;
+		height: 1.75rem;
+		background: var(--route-blue);
+	}
+
+	.ticks {
+		position: absolute;
+		inset: auto 0 0;
+		height: 1.625rem;
+		font: 500 1rem/1 var(--sign);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ticks :global(li) {
+		position: absolute;
+		bottom: 0.375rem;
+		translate: -50% 0;
+		white-space: nowrap;
+	}
+
+	.ticks :global(li)::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 0.125rem);
+		width: 1px;
+		height: 0.375rem;
+		background: currentColor;
+	}
+
+	.drive {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 0 1.25rem;
+		padding-block: 0.625rem;
+		font: 600 1.375rem/1.2 var(--sign);
+	}
+
+	.where {
+		display: grid;
+		grid-template-columns: 4rem 6.75rem;
+		gap: 0.5rem;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	input {
+		appearance: none;
+		width: 100%;
+		height: 2.75rem;
+		margin: 0;
+		background: linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat;
+		cursor: ew-resize;
+	}
+
+	input::-webkit-slider-thumb {
+		appearance: none;
+		width: 2.25rem;
+		height: 1.75rem;
+		border: 0;
+		border-radius: 0;
+		background: var(--yellow);
+		box-shadow: inset 0 0 0 2px var(--black);
+	}
+
+	input::-moz-range-thumb {
+		width: 2.25rem;
+		height: 1.75rem;
+		border: 0;
+		border-radius: 0;
+		background: var(--yellow);
+		box-shadow: inset 0 0 0 2px var(--black);
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		column-gap: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.facts > div {
+		padding-block: 0.5rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	.broad {
+		grid-column: 1 / -1;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		column-gap: 1rem;
+	}
+
+	dt {
+		color: var(--ink-soft);
+		font-size: 1rem;
+	}
+
+	dd {
+		font: 600 1.25rem/1.25 var(--sign);
+	}
+
+	.scale {
+		padding-top: 0.625rem;
+		border-top: 1px solid var(--rule);
+		margin-inline: clamp(1rem, 3vw, 2.5rem);
+		padding-inline: 0;
+		color: var(--ink-soft);
+		font-size: 1rem;
+	}
+
+	.legend {
+		width: fit-content;
+		max-width: 100%;
+		margin-top: 1.5rem;
+		padding: 0.625rem 1rem;
+		background: var(--ink);
+		color: var(--cream);
+	}
+
+	.legend span {
+		white-space: nowrap;
+	}
+
+	.posts-row {
+		display: flex;
+		gap: 1.25rem;
+		margin-inline: calc(-1 * var(--edge));
+		padding: 1.25rem var(--edge) 0;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--edge);
+	}
+
+	.posts-row .post {
+		flex: 0 0 12.5rem;
+		scroll-snap-align: start;
+		padding-bottom: 4rem;
+	}
+
+	.plate {
+		width: fit-content;
+		padding: 0.375rem 0.75rem;
+		background: var(--black);
+		color: var(--cream);
+		font-size: 1.25rem;
+		font-weight: 600;
+		box-shadow: 0 4px 0 rgb(10 9 8 / 0.25);
+	}
+
+	.pick :global(.sign-face) {
+		min-height: 4.5rem;
+		justify-content: space-between;
+	}
+
+	.pick :global(.sign-title) {
+		white-space: nowrap;
+	}
+
+	.tiny {
+		width: 100%;
+		height: 1.25rem;
+		overflow: visible;
+	}
+
+	.tiny path {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.75px;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.pick[aria-pressed='true'] {
+		--paint: #2a2724;
+		--out: 8px;
+		color: var(--yellow);
+	}
+
+	.every {
+		position: relative;
+		margin-block: 1.5rem 4rem;
+		padding: 1.25rem;
+		overflow-x: auto;
+	}
+
+	.every table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
+	}
+
+	.every :is(th, td) {
+		padding: 0.375rem 1rem 0.375rem 0;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	@media (max-width: 47.99rem) {
+		.hauls {
+			padding-inline: 0.75rem;
+			--edge: 0.75rem;
+		}
+
+		.drive {
+			grid-template-columns: auto 1fr;
+		}
+
+		.where {
+			justify-content: end;
+		}
+
+		.drive input {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.facts {
+			grid-template-columns: 1.1fr 2.2fr 1.7fr 0.8fr 0.7fr 1.1fr;
+		}
+
+		.broad {
+			grid-column: auto;
+			display: block;
+		}
+
+		.posts-row {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			overflow: visible;
+		}
+	}
+
+	@media (min-width: 80rem) {
+		.posts-row {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+			gap: 0.75rem;
+		}
+	}
+
+	@media (min-width: 80rem) and (max-width: 104.99rem) {
+		/* Seven posts side by side leave just enough room for the longest name. */
+		.pick {
+			--tip: 1.125rem;
+		}
+
+		.pick :global(.sign-face) {
+			padding-left: 0.625rem;
+		}
+
+		.pick :global(.sign-title) {
+			font-size: 1.0625rem;
+		}
+	}
+</style>
+
+<script>
+	import type { Entry } from '../lib/hauls';
+	import { Drawing, TALL, unpack } from '../lib/profile';
+
+	const get = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
+	const packed: (Omit<Entry, 'heights'> & { heights: string })[] = JSON.parse(get('haul-data').textContent ?? '[]');
+	const entries: Entry[] = packed.map((entry) => ({ ...entry, heights: unpack(entry.heights) }));
+	const sheet = get('sheet');
+	const box = get('drawing');
+	const truck = get('truck');
+	const along = get<HTMLInputElement>('along');
+	const flag = get<SVGElement>('flag');
+	const picks = [...document.querySelectorAll<HTMLButtonElement>('.pick')];
+	const views = [...document.querySelectorAll<HTMLElement>('.view')];
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+	let drawing = new Drawing(entries[0]!);
+	let at = 0;
+	let frame = 0;
+	/** Size of the drawing, and how far apart the wheels of the truck are on it. */
+	let size = { wide: 1, tall: 1, base: 1 };
+
+	const place = () => {
+		const { x, y, turn } = drawing.stand(at, size.wide, size.tall, size.base);
+		truck.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad) translate(-50%, -100%)`;
+	};
+
+	const go = (metres: number) => {
+		at = Math.min(Math.max(metres, 0), drawing.road.length);
+		const up = Math.round(drawing.height(at) - drawing.height(0));
+		const height = up === 0 ? 'level' : `${Math.abs(up)} m ${up > 0 ? 'up' : 'down'}`;
+		along.value = String(Math.round(at));
+		along.setAttribute('aria-valuetext', `${Math.round(at)} metres along, ${height.replace(' m ', ' metres ')}`);
+		get('where-along').textContent = `${Math.round(at)} m`;
+		get('where-up').textContent = height;
+		place();
+	};
+
+	const stop = () => cancelAnimationFrame(frame);
+
+	const drive = () => {
+		stop();
+		go(0);
+		if (still.matches) return;
+		const begun = performance.now() + 300;
+		const step = (now: number) => {
+			const t = Math.min(Math.max((now - begun) / 6000, 0), 1);
+			go(drawing.road.length * (t - Math.sin(2 * Math.PI * t) / (2 * Math.PI) * 0.7));
+			if (t < 1) frame = requestAnimationFrame(step);
+		};
+		frame = requestAnimationFrame(step);
+	};
+
+	const measure = () => {
+		size = { wide: box.clientWidth, tall: box.clientHeight, base: truck.offsetWidth * 0.6 };
+		const times = drawing.stretch(size.wide, size.tall);
+		get('scale').textContent = `Heights are drawn ${times.toFixed(1).replace('.0', '')} times larger than lengths.`;
+		place();
+	};
+
+	const show = async (region: number) => {
+		const next = views.find((view) => view.dataset.region === String(region));
+		if (!next || next.hasAttribute('data-on')) return;
+		next.hidden = false;
+		wanted = next;
+		await next.querySelector('img')?.decode().catch(() => {});
+		// Someone may have chosen again while the picture was loading.
+		if (wanted === next) views.forEach((view) => view.toggleAttribute('data-on', view === next));
+	};
+	let wanted: HTMLElement | undefined;
+
+	const svg = 'http://www.w3.org/2000/svg';
+
+	const choose = (index: number) => {
+		const entry = entries[index];
+		if (!entry) return;
+		drawing = new Drawing(entry);
+		const say: Record<string, string> = {
+			name: entry.name,
+			place: entry.place,
+			regionName: entry.regionName,
+			load: entry.load,
+			sky: entry.sky,
+			length: `${Math.round(entry.length)} m`,
+			climb: `${entry.climb} m`,
+			gold: entry.gold,
+		};
+		for (const field of sheet.querySelectorAll<HTMLElement>('[data-say]')) {
+			field.textContent = say[field.dataset.say ?? ''] ?? '';
+		}
+		box.querySelector('.ground')?.setAttribute('d', drawing.ground());
+		box.querySelector('.posts')?.setAttribute('d', drawing.posts());
+		box.querySelector('.line')?.setAttribute('d', drawing.line());
+		flag.style.top = `${(drawing.y(drawing.height(entry.length)) / TALL) * 100}%`;
+		get('marks').replaceChildren(
+			...drawing.signs().map(({ kind, left, top }) => {
+				const mark = document.createElementNS(svg, 'svg');
+				mark.setAttribute('class', 'mark');
+				mark.setAttribute('viewBox', '-0.44 -0.51 0.88 0.77');
+				mark.style.left = `${left}%`;
+				mark.style.top = `${top}%`;
+				const use = document.createElementNS(svg, 'use');
+				for (const [key, value] of Object.entries({ href: `#warn-${kind}`, x: '-0.44', y: '-0.51', width: '0.88', height: '0.77' })) {
+					use.setAttribute(key, value);
+				}
+				mark.append(use);
+				return mark;
+			}),
+		);
+		get('ticks').replaceChildren(
+			...drawing.ticks().map(({ metres, left }) => {
+				const tick = document.createElement('li');
+				tick.style.left = `${left}%`;
+				tick.textContent = metres ? String(metres) : '0 m';
+				return tick;
+			}),
+		);
+		along.max = String(entry.length);
+		picks.forEach((pick) => pick.setAttribute('aria-pressed', String(pick.dataset.haul === String(index))));
+		get('chosen').textContent = `${entry.name} is on the sheet`;
+		measure();
+		show(entry.region);
+		// On a small screen the signs stand far below the drawing.
+		const { top, bottom } = box.getBoundingClientRect();
+		if (top < 0 || bottom > innerHeight) {
+			sheet.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+		}
+		drive();
+	};
+
+	picks.forEach((pick) => pick.addEventListener('click', () => choose(Number(pick.dataset.haul))));
+
+	along.addEventListener('input', () => {
+		stop();
+		go(Number(along.value));
+	});
+	along.addEventListener('pointerdown', stop);
+	along.addEventListener('keydown', stop);
+
+	const follow = (event: PointerEvent) => {
+		const left = (event.clientX - box.getBoundingClientRect().left) / size.wide;
+		const start = drawing.x(0) / 1000;
+		const end = drawing.x(drawing.road.length) / 1000;
+		go(((left - start) / (end - start)) * drawing.road.length);
+	};
+	box.addEventListener('pointerdown', (event) => {
+		if (event.button) return;
+		stop();
+		box.setPointerCapture(event.pointerId);
+		follow(event);
+	});
+	box.addEventListener('pointermove', (event) => {
+		if (box.hasPointerCapture(event.pointerId)) follow(event);
+	});
+
+	new ResizeObserver(measure).observe(box);
+	go(0);
+</script>

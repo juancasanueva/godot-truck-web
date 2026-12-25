@@ -1,0 +1,52 @@
+---
+import { Font, getImage } from 'astro:assets';
+import '../styles/global.css';
+import { shot } from '../lib/shots';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const og = shot('og.jpg');
+const card = og && (await getImage({ src: og, format: 'jpg', width: 1200, height: 630 }));
+// Share tags want absolute links. Without SITE_URL there is no domain to put in them.
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#212433" />
+		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{Astro.site && <link rel="canonical" href={absolute(Astro.url.pathname)} />}
+		{Astro.site && <meta property="og:url" content={absolute(Astro.url.pathname)} />}
+		{
+			card && (
+				<>
+					<meta property="og:image" content={absolute(card.src)} />
+					<meta property="og:image:width" content="1200" />
+					<meta property="og:image:height" content="630" />
+					<meta property="og:image:alt" content="The dairy truck of Runaway Rind on an Alpine road." />
+				</>
+			)
+		}
+		<meta name="twitter:card" content={card ? 'summary_large_image' : 'summary'} />
+		<Font cssVariable="--font-sign" preload={[{ weight: 700 }, { weight: 500 }]} />
+		<Font cssVariable="--font-text" preload={[{ weight: 400 }]} />
+		<script is:inline>
+			document.documentElement.classList.add('js');
+		</script>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

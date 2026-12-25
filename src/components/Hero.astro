@@ -1,0 +1,202 @@
+---
+import { existsSync } from 'node:fs';
+import { LINE, NAME, REPO } from '../data/game';
+import Shot from './Shot.astro';
+import Sign from './Sign.astro';
+
+const base = import.meta.env.BASE_URL;
+const films = [
+	{ file: 'media/drive.webm', type: 'video/webm' },
+	{ file: 'media/drive.mp4', type: 'video/mp4' },
+].filter(({ file }) => existsSync(`public/${file}`));
+---
+
+<header class="hero">
+	<div class="fill picture">
+		<Shot name="drive-poster.jpg" alt="" sizes="max(100vw, 178vh)" eager />
+		{
+			films.length > 0 && (
+				<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+					{films.map(({ file, type }) => (
+						<source src={base + file} type={type} />
+					))}
+				</video>
+			)
+		}
+	</div>
+	<div class="words">
+		<h1 class="over">{NAME}</h1>
+		<p class="over">{LINE}</p>
+		<nav aria-label="On this page">
+			<ul class="post">
+				<li class="on-pole"><Sign href="#play" title="Get the game" note="Free, runs in Godot 4.8" /></li>
+				<li class="on-pole"><Sign href="#hauls" title="Choose a haul" note="Twenty-one, all of them open" /></li>
+				<li class="on-pole short"><Sign href={REPO} title="Source on GitHub" paint="white" /></li>
+			</ul>
+		</nav>
+	</div>
+	{
+		films.length > 0 && (
+			<button type="button" class="hold needs-js" aria-label="Play the video">
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+					<path class="play" d="M7 4v16l13-8z" />
+					<path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z" />
+				</svg>
+			</button>
+		)
+	}
+</header>
+
+<style>
+	.hero {
+		position: relative;
+		display: grid;
+		min-height: max(100svh, 34rem);
+		overflow: hidden;
+		background: #5b6f58;
+	}
+
+	.picture::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, rgb(12 14 10 / 0.7), rgb(12 14 10 / 0.46) 32%, transparent 58%);
+	}
+
+	video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity 0.5s;
+	}
+
+	video[data-on] {
+		opacity: 1;
+	}
+
+	.words {
+		position: relative;
+		display: grid;
+		grid-template-rows: auto auto 1fr;
+		width: min(100%, 38rem);
+		padding: clamp(1.75rem, 9svh, 6.5rem) var(--edge) 0;
+	}
+
+	h1 {
+		margin-left: -0.03em;
+		font-size: clamp(3.5rem, 2.2rem + 5.6vw, 7rem);
+		line-height: 0.95;
+		white-space: nowrap;
+	}
+
+	p {
+		max-width: 27rem;
+		margin-top: 0.875rem;
+		font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
+		font-weight: 500;
+		line-height: 1.45;
+	}
+
+	nav {
+		display: grid;
+		margin-top: clamp(1.25rem, 4svh, 2.75rem);
+	}
+
+	.post {
+		align-content: start;
+		width: min(100%, 23.5rem);
+		padding-bottom: 5rem;
+	}
+
+	.short {
+		width: 62%;
+	}
+
+	.hold {
+		position: absolute;
+		right: clamp(0.75rem, 2vw, 1.75rem);
+		bottom: clamp(0.75rem, 2vw, 1.75rem);
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 3px;
+		background: rgb(15 15 13 / 0.62);
+	}
+
+	.hold svg {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: var(--cream);
+	}
+
+	.hold .pause,
+	.hold[data-on] .play {
+		display: none;
+	}
+
+	.hold[data-on] .pause {
+		display: inline;
+	}
+
+	@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+		.words {
+			padding-top: 1.75rem;
+		}
+
+		/* The film fills only the lower part, or the truck would not fit across the screen. */
+		.hero {
+			background: #26332c;
+		}
+
+		.picture {
+			top: 36%;
+			height: 64%;
+			mask-image: linear-gradient(transparent, #000 38%);
+		}
+
+		.picture :global(img),
+		video {
+			object-position: 90% 50%;
+		}
+
+		.picture::after {
+			content: none;
+		}
+	}
+</style>
+
+<script>
+	const video = document.querySelector<HTMLVideoElement>('.hero video');
+	const button = document.querySelector<HTMLButtonElement>('.hold');
+
+	if (video && button) {
+		const tell = () => {
+			const on = !video.paused;
+			button.toggleAttribute('data-on', on);
+			button.setAttribute('aria-label', on ? 'Pause the video' : 'Play the video');
+		};
+		video.addEventListener('playing', () => video.setAttribute('data-on', ''));
+		video.addEventListener('play', tell);
+		video.addEventListener('pause', tell);
+
+		// Whoever pauses it wants it to stay paused, also after scrolling away and back.
+		let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// A refused start leaves the poster and the button, which is all that is needed.
+		const play = () => video.play().catch(tell);
+		button.addEventListener('click', () => {
+			wanted = video.paused;
+			if (wanted) play();
+			else video.pause();
+		});
+		new IntersectionObserver(([entry]) => {
+			if (entry?.isIntersecting && wanted) play();
+			else video.pause();
+		}).observe(video);
+	}
+</script>

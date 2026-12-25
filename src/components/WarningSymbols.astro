@@ -1,0 +1,129 @@
+---
+/**
+ * The six warning signs of the game as symbols, for <use href="#warn-…">. The shapes and measures are those of
+ * models/signs.py, models/dangers.py and models/road_signs.py: metres, with up as the positive direction.
+ */
+const triangle = (size: number, r: number) => {
+	// The corners are rounded by a stroke of the same colour, so the plain triangle is that much smaller.
+	const s = size - r / 0.2887;
+	return { points: `${-s / 2},${-s * 0.2887} ${s / 2},${-s * 0.2887} 0,${s * 0.5774}`, stroke: 2 * r };
+};
+const red = triangle(0.86, 0.055);
+const cream = triangle(0.62, 0.03);
+
+const truck = (y: number, z: number, tilt: number, k: number) =>
+	`translate(${y} ${z}) rotate(${(tilt * 180) / Math.PI}) scale(${k})`;
+
+const sag = Array.from({ length: 17 }, (_, k) => {
+	const t = (2 * k) / 16 - 1;
+	return `${(-0.215 + (0.43 * k) / 16).toFixed(4)},${(-0.03 - 0.085 * (1 - t * t)).toFixed(4)}`;
+}).join(' ');
+
+const wave = (k: number, z: number) =>
+	Array.from({ length: 37 }, (_, i) => {
+		const y = (-0.225 + (0.45 * i) / 36) * (1 + 0.05 * k);
+		return `${y.toFixed(4)},${(z + 0.011 * Math.sin((Math.PI * 2 * i) / 12)).toFixed(4)}`;
+	}).join(' ');
+
+const arms = [0, 1, 2].map((k) => (180 * k) / 3);
+
+const sock = Array.from({ length: 5 }, (_, k) => {
+	const low = 0.002;
+	const top = 0.092;
+	const a = 0.098 - 0.058 * k;
+	const b = a - 0.058;
+	const f = (0.026 * k) / 5;
+	const g = (0.026 * (k + 1)) / 5;
+	return { solid: k % 2 === 0, points: `${a},${low + f} ${a},${top - f} ${b},${top - g} ${b},${low + g}` };
+});
+
+const signs = {
+	logs: truck(0, -0.03, 0.13, 1.2),
+	sag: truck(0, -0.104, 0, 1.15),
+	gap: truck(0, -0.034, 0.16, 1.25),
+	mud: truck(0.012, -0.08, 0.05, 1.35),
+	ice: '',
+	wind: '',
+};
+---
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+	<defs>
+		<g id="little-truck">
+			<path
+				d="M-.115 .028H.030V.048H-.115ZM-.108 .048H-.092V.082H-.108ZM-.050 .048H-.034V.082H-.050ZM.036 .028H.118V.062L.092 .066L.078 .104H.036Z"
+			></path>
+			<circle cx="-.070" cy=".022" r=".024"></circle>
+			<circle cx=".078" cy=".022" r=".024"></circle>
+		</g>
+		{
+			Object.entries(signs).map(([kind, at]) => (
+				<symbol id={`warn-${kind}`} viewBox="-0.44 -0.51 0.88 0.77">
+					<g transform="scale(1 -1)" stroke-linejoin="round">
+						<polygon points={red.points} fill="#c22a1c" stroke="#c22a1c" stroke-width={red.stroke} />
+						<polygon points={cream.points} fill="#f4eddd" stroke="#f4eddd" stroke-width={cream.stroke} />
+						<g fill="#161412" stroke="none" stroke-linejoin="miter">
+							{at && <use href="#little-truck" transform={at} />}
+							{kind === 'logs' && (
+								<path d="M-.20-.140H.20V-.112H-.20ZM-.172-.112A.047 .062 0 0 0-.078-.112ZM-.047-.112A.047 .062 0 0 0 .047-.112ZM.078-.112A.047 .062 0 0 0 .172-.112Z" />
+							)}
+							{kind === 'sag' && (
+								<>
+									<polyline points={sag} fill="none" stroke="#161412" stroke-width=".026" />
+									<path d="M-.215-.150H-.181V-.020H-.215ZM.181-.150H.215V-.020H.181Z" />
+								</>
+							)}
+							{kind === 'gap' && (
+								<path d="M-.235-.150V-.092L-.092-.074L-.118-.150ZM.235-.150V-.092H.092L.118-.150Z" />
+							)}
+							{kind === 'mud' && (
+								<>
+									<polyline points={wave(0, -0.094)} fill="none" stroke="#161412" stroke-width=".028" />
+									<polyline points={wave(1, -0.14)} fill="none" stroke="#161412" stroke-width=".020" />
+									<circle cx=".160" cy="-.036" r=".012" />
+									<circle cx=".188" cy="-.008" r=".009" />
+									<circle cx=".150" cy="0" r=".008" />
+									<circle cx=".182" cy="-.052" r=".008" />
+								</>
+							)}
+							{kind === 'ice' &&
+								arms.map((turn) => (
+									<path
+										transform={`translate(0 .018) rotate(${turn})`}
+										d="M0-.150V.150M-.047 .122L0 .075L.047 .122M-.047-.122L0-.075L.047-.122"
+										fill="none"
+										stroke="#161412"
+										stroke-width=".018"
+									/>
+								))}
+							{kind === 'wind' && (
+								<>
+									<path d="M.112-.150H.130V.098H.112Z" />
+									{sock.map(({ solid, points }) => (
+										<polygon
+											points={points}
+											fill={solid ? '#161412' : 'none'}
+											stroke={solid ? 'none' : '#161412'}
+											stroke-width=".008"
+										/>
+									))}
+									<path
+										d="M-.205-.060H-.055M-.215-.100H.020M-.190-.140H-.020"
+										stroke="#161412"
+										stroke-width=".014"
+									/>
+								</>
+							)}
+						</g>
+					</g>
+				</symbol>
+			))
+		}
+	</defs>
+</svg>
+
+<style>
+	.defs {
+		position: absolute;
+	}
+</style>

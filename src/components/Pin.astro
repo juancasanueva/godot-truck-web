@@ -1,0 +1,21 @@
+---
+import type { BadgeKey } from '../data/game';
+import { FACES, picture } from '../lib/pins';
+
+interface Props {
+	badge: BadgeKey;
+}
+
+const { badge } = Astro.props;
+---
+
+<svg viewBox="-52 -52 104 106" aria-hidden="true">
+	<circle cx="1" cy="3.5" r="50" fill="rgb(10 9 8 / 0.28)"></circle>
+	<circle r="50" fill="#82651a"></circle>
+	<circle cx="-0.6" cy="-0.8" r="48.6" fill="#f2cc71"></circle>
+	<circle cx="0.6" cy="0.8" r="47" fill="#edb833"></circle>
+	<circle r="44" fill="#765c1a"></circle>
+	<circle cy="0.6" r="43" fill={FACES[badge]}></circle>
+	<Fragment set:html={picture(badge)} />
+	<path d="M-38.7-4.9A39 39 0 0 1-4.9-38.7" fill="none" stroke="#fff" stroke-opacity="0.42" stroke-width="3.2"></path>
+</svg>

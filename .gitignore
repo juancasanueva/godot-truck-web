@@ -1,0 +1,10 @@
+# output and caches
+dist/
+.astro/
+node_modules/
+
+# logs and local tools
+*.log
+.DS_Store
+._*
+.atl/

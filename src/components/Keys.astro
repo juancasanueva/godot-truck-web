@@ -1,0 +1,72 @@
+---
+/** Text in which words in braces are key caps. Arrows are drawn, because the typeface has none. */
+interface Props {
+	text: string;
+}
+
+const TURN: Record<string, [name: string, degrees: number]> = {
+	'→': ['Right arrow', 0],
+	'↓': ['Down arrow', 90],
+	'←': ['Left arrow', 180],
+	'↑': ['Up arrow', 270],
+};
+// A line may break before the "or" and nowhere else.
+const groups = Astro.props.text.split(/ (?=or )/).map((group) => group.split(/(\{[^}]+\})/).filter(Boolean));
+---
+
+{
+	groups.map((parts) => (
+		<>
+			<span class="group">
+				{parts.map((part) => {
+						if (!part.startsWith('{')) return part;
+						const key = part.slice(1, -1);
+						const arrow = TURN[key];
+						return (
+							<kbd>
+								{arrow ? (
+									<>
+										<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true">
+											<path d="M-8 0H7M1.5-6L8 0L1.5 6" transform={`rotate(${arrow[1]})`} />
+										</svg>
+										<span class="sr-only">{arrow[0]}</span>
+									</>
+								) : (
+									key
+								)}
+							</kbd>
+						);
+					})}
+			</span>{' '}
+		</>
+	))
+}
+
+<style>
+	.group {
+		display: inline-block;
+		padding-block: 0.125rem;
+		white-space: nowrap;
+	}
+
+	kbd {
+		display: inline-grid;
+		place-items: center;
+		min-width: 2rem;
+		height: 2rem;
+		margin-inline: 0.0625rem;
+		padding: 0 0.5rem;
+		border: 1px solid #9f957f;
+		border-bottom: 3px solid #9e9480;
+		border-radius: 5px;
+		background: #fbf8f0;
+		font: 700 1.0625rem/1 var(--sign);
+		vertical-align: middle;
+	}
+
+	svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.6;
+	}
+</style>
