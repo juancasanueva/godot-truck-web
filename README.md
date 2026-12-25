@@ -24,7 +24,7 @@ There are no tests: what can go wrong here is how the page looks, and that takes
 SITE_URL=https://example.com pnpm build
 ```
 
-Without it the page works, but its share picture has no full address.
+Without it the page works, but its share picture has no full address. On Vercel there is nothing to set: the build uses the project's production domain.
 
 ## Where things are
 

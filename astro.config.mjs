@@ -8,9 +8,12 @@ const cut = (family, weight) => ({
 	src: /** @type {[string]} */ ([`@fontsource/${family}/files/${family}-latin-${weight}-normal.woff2`]),
 });
 
+// Only needed for the absolute links in the share tags. Vercel gives its builds the production domain.
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = process.env.SITE_URL || (vercelDomain ? `https://${vercelDomain}` : undefined);
+
 export default defineConfig({
-	// Only needed for the absolute links in the share tags. There is no default on purpose.
-	site: process.env.SITE_URL || undefined,
+	site,
 	fonts: [
 		{
 			provider: fontProviders.local(),
