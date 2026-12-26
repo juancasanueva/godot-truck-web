@@ -1,8 +1,8 @@
 ---
-import { CONTROLS, GODOT, REPO, ZIP } from '../data/game';
-import Command from './Command.astro';
+import { CONTROLS, DOWNLOADS, RELEASE, SUMS, VERSION } from '../data/game';
 import Keys from './Keys.astro';
 import Shot from './Shot.astro';
+import Sign from './Sign.astro';
 ---
 
 <section class="play" id="play" aria-labelledby="play-title">
@@ -11,33 +11,28 @@ import Shot from './Shot.astro';
 	</div>
 	<div class="paper holes sheet">
 		<h2 id="play-title">Get the game</h2>
-		<p class="lead">
-			There is no ready-made build yet. The game runs from its source with Godot 4.8, and both are free.
+		<p class="lead">It is free. Unpack the whole archive, then open the game.</p>
+		<ul class="downloads">
+			{
+				DOWNLOADS.map(({ system, href, size, needs, start, note }) => (
+					<li>
+						<Sign href={href} title={system} note={size} aria-label={`Download for ${system}, ${size}`} />
+						<div>
+							<p>{needs}</p>
+							<p>
+								Start <b>{start}</b>. {note}
+							</p>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+		<p class="hint">On Windows and Linux, keep the .pck file next to the game.</p>
+		<p>If the game runs slowly, open Settings in the menu and set Picture to Light.</p>
+		<p class="more">
+			<a href={RELEASE}>Version {VERSION} release notes</a>
+			<a href={SUMS}>Checksums</a>
 		</p>
-		<ol>
-			<li>
-				<h3>Install Godot 4.8</h3>
-				<p><a class="alone" href={GODOT}>Download it from godotengine.org</a></p>
-			</li>
-			<li>
-				<h3>Fetch the source</h3>
-				<Command text={`git clone ${REPO}.git`} what="get the game" />
-				<p>Or <a href={ZIP}>download it as a zip file</a> and unpack it.</p>
-			</li>
-			<li>
-				<h3>Import its assets once</h3>
-				<p>In the folder of the game. This takes a couple of minutes.</p>
-				<Command text="godot --headless --path . --import" what="import the assets" />
-			</li>
-			<li>
-				<h3>Start it</h3>
-				<Command text="godot --path ." what="start the game" />
-			</li>
-		</ol>
-		<p class="hint">
-			If it stutters on integrated graphics, open Settings in the menu and set Picture to Light.
-		</p>
-		<p class="sr-only" role="status" id="copied"></p>
 	</div>
 	<div class="paper sheet">
 		<h2 id="controls">Controls</h2>
@@ -95,49 +90,38 @@ import Shot from './Shot.astro';
 		font-size: 1.125rem;
 	}
 
-	ol {
-		counter-reset: step;
+	.downloads {
 		margin-top: 1.25rem;
 	}
 
 	li {
-		counter-increment: step;
-		position: relative;
-		padding: 0.875rem 0 1.125rem 2.25rem;
+		display: grid;
+		gap: 0.75rem 1.5rem;
+		padding: 1.125rem 0 1.25rem;
 		border-top: 1px solid var(--rule);
 	}
 
-	li::before {
-		content: counter(step);
-		position: absolute;
-		left: 0;
-		top: 0.75rem;
-		font: 700 1.75rem/1.1 var(--sign);
-		color: var(--red-ink);
+	li b {
+		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
 
-	h3 {
-		font-size: 1.5rem;
-		line-height: 1.2;
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+		margin-top: 0.5rem;
 	}
 
-	li p {
-		margin-top: 0.25rem;
-	}
-
-	a {
+	.more a {
 		display: inline-block;
-		padding-block: 0.25rem;
+		padding-block: 0.6rem;
 		color: var(--route-blue);
 		font-weight: 600;
 		text-underline-offset: 0.2em;
 	}
 
-	.alone {
-		padding-block: 0.6rem;
-	}
-
-	a:hover {
+	.more a:hover {
 		text-decoration-thickness: 2px;
 	}
 
@@ -182,6 +166,11 @@ import Shot from './Shot.astro';
 		.holes {
 			padding-left: 3.25rem;
 		}
+
+		li {
+			grid-template-columns: 13rem 1fr;
+			align-items: center;
+		}
 	}
 
 	@media (min-width: 72rem) {
@@ -197,32 +186,3 @@ import Shot from './Shot.astro';
 		}
 	}
 </style>
-
-<script>
-	const said = document.getElementById('copied');
-	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-		let back = 0;
-		button.addEventListener('click', async () => {
-			let word = 'Copied';
-			try {
-				await navigator.clipboard.writeText(button.dataset.copy ?? '');
-			} catch {
-				word = 'Failed';
-			}
-			button.textContent = word;
-			button.toggleAttribute('data-done', word === 'Copied');
-			// Emptied first, so that the same words are read out again.
-			if (said) {
-				said.textContent = '';
-				requestAnimationFrame(() => {
-					said.textContent = word === 'Copied' ? 'Command copied' : 'The browser did not allow copying';
-				});
-			}
-			clearTimeout(back);
-			back = window.setTimeout(() => {
-				button.textContent = 'Copy';
-				button.removeAttribute('data-done');
-			}, 2000);
-		});
-	}
-</script>

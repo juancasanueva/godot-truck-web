@@ -26,6 +26,10 @@ SITE_URL=https://example.com pnpm build
 
 Without it the page works, but its share picture has no full address. On Vercel there is nothing to set: the build uses the project's production domain.
 
+## Offer a new release
+
+Change `VERSION` in `src/data/game.ts`, then check the file names and sizes next to it against the release.
+
 ## Where things are
 
 | Path | What is there |

@@ -1,8 +1,39 @@
-/** Everything the page says about the game that is not a haul. The facts are from the game's README. */
+/** Everything the page says about the game that is not a haul. The facts are from the game's README and release notes. */
 
 export const REPO = 'https://github.com/juancasanueva/godot-truck';
-export const ZIP = `${REPO}/archive/refs/heads/main.zip`;
-export const GODOT = 'https://godotengine.org/download';
+
+/** The release the page offers. Its file names carry the version, so check the sizes when you change it. */
+export const VERSION = '1.0.0';
+export const RELEASE = `${REPO}/releases/tag/v${VERSION}`;
+const file = (name: string) => `${REPO}/releases/download/v${VERSION}/${name}`;
+export const SUMS = file('SHA256SUMS.txt');
+
+export const DOWNLOADS = [
+	{
+		system: 'Windows',
+		href: file(`Runaway-Rind-v${VERSION}-windows-x86_64.zip`),
+		size: 'ZIP, 312 MB',
+		needs: 'For 64-bit Windows (x64).',
+		start: 'Runaway-Rind.exe',
+		note: 'The build is unsigned, so Windows may show a warning.',
+	},
+	{
+		system: 'macOS',
+		href: file(`Runaway-Rind-v${VERSION}-macos-universal.zip`),
+		size: 'ZIP, 332 MB',
+		needs: 'For macOS 13 or later on Apple Silicon, 11 or later on Intel.',
+		start: 'Runaway Rind.app',
+		note: 'Signed, and notarized by Apple.',
+	},
+	{
+		system: 'Linux',
+		href: file(`Runaway-Rind-v${VERSION}-linux-x86_64.tar.gz`),
+		size: 'TAR.GZ, 305 MB',
+		needs: 'For 64-bit Linux (x86_64).',
+		start: './Runaway-Rind.x86_64',
+		note: '',
+	},
+];
 
 export const NAME = 'Runaway Rind';
 export const LINE =
