@@ -37,6 +37,7 @@ Change `VERSION` in `src/data/game.ts`, then check the file names and sizes next
 | `src/data/game.ts` | The words and facts, taken from the README of the game |
 | `src/data/hauls.json` | The twenty-one roads, exported from the game |
 | `src/assets/shots/`, `public/media/` | Pictures and video, captured from the game |
+| `src/pages/privacy.astro` | The privacy policy. The App Store links to `/privacy`, so keep the address |
 | `src/lib/profile.ts` | How a road becomes a drawing |
 | `src/lib/pins.ts`, `src/components/WarningSymbols.astro` | Badges and warning signs, redrawn after the game's own |
 

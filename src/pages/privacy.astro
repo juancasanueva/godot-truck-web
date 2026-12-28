@@ -1,0 +1,99 @@
+---
+/** The privacy policy. The App Store links here, so the address has to stay. The facts are from the game's docs/app-store.md. */
+import Footer from '../components/Footer.astro';
+import Sign from '../components/Sign.astro';
+import { NAME, REPO } from '../data/game';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title={`Privacy policy – ${NAME}`} description={`${NAME} collects no data. No account, no ads, no analytics.`}>
+	<main>
+		<nav class="home" aria-label="Home">
+			<Sign href={import.meta.env.BASE_URL} title={NAME} />
+		</nav>
+		<article class="paper holes sheet">
+			<h1>Privacy policy</h1>
+			<p class="lead">{NAME} collects no data.</p>
+
+			<h2>The game</h2>
+			<p>
+				This holds for the game on iPhone, iPad, Mac, Windows and Linux. It has no account, no ads, no analytics and no
+				purchases, and it never connects to the internet by itself.
+			</p>
+			<p>
+				Medals, settings, the logbook and your best runs are kept on your device, and are not sent to anyone. On iPhone and
+				iPad they are gone when you delete the game. On a computer they stay in your user folder until you delete them. If
+				your device makes backups, they may be part of them.
+			</p>
+			<p>“The game's page” under About opens this website in your browser.</p>
+
+			<h2>This website</h2>
+			<p>
+				It sets no cookies and has no analytics. It is hosted by Vercel, which handles technical data such as your IP address
+				to deliver the pages, under <a href="https://vercel.com/legal/privacy-policy">its own privacy policy</a>. The
+				downloads and the source code are on GitHub, where{' '}
+				<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a> applies.
+			</p>
+
+			<h2>Questions</h2>
+			<p>
+				Ask Juan Casanueva, who makes the game, <a href={`${REPO}/issues`}>on GitHub</a>. What you write there is public.
+			</p>
+
+			<p class="date">Last changed on <time datetime="2026-12-28">28 December 2026</time>.</p>
+		</article>
+	</main>
+	<Footer />
+</Base>
+
+<style>
+	main {
+		padding: clamp(1.5rem, 4vw, 3rem) var(--edge) clamp(3rem, 6vw, 5rem);
+		background: var(--dusk);
+	}
+
+	.home,
+	.sheet {
+		width: min(100%, 42rem);
+		margin-inline: auto;
+	}
+
+	.home :global(.sign) {
+		width: 13rem;
+	}
+
+	.sheet {
+		margin-top: 1.75rem;
+		padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 5vw, 3.25rem) clamp(2rem, 5vw, 2.75rem) clamp(2.5rem, 7vw, 4rem);
+	}
+
+	h1 {
+		font-size: clamp(2.375rem, 1.6rem + 3vw, 4.25rem);
+	}
+
+	h2 {
+		margin-top: 2rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--rule);
+		font-size: 1.75rem;
+	}
+
+	p {
+		margin-top: 0.75rem;
+	}
+
+	.lead {
+		font-size: 1.375rem;
+		font-weight: 500;
+	}
+
+	p a {
+		color: var(--route-blue);
+		text-underline-offset: 0.2em;
+	}
+
+	.date {
+		margin-top: 2rem;
+		color: var(--ink-soft);
+	}
+</style>
