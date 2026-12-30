@@ -8,6 +8,14 @@ export const RELEASE = `${REPO}/releases/tag/v${VERSION}`;
 const file = (name: string) => `${REPO}/releases/download/v${VERSION}/${name}`;
 export const SUMS = file('SHA256SUMS.txt');
 
+/** The game on the App Store. The size and the oldest devices are from its listing, and change with its own updates. */
+export const APP_STORE = {
+	system: 'iPhone and iPad',
+	href: 'https://apps.apple.com/app/id6852747388',
+	size: 'App Store, 520 MB',
+	needs: 'For iPhone XS, XR and newer, and iPads with an A12 chip or newer. Needs iOS or iPadOS 15 or later.',
+};
+
 export const DOWNLOADS = [
 	{
 		system: 'Windows',
@@ -143,3 +151,6 @@ export const CONTROLS: [what: string, keyboard: string, gamepad: string][] = [
 	['Pause', '{Esc} or {P}', '{Start}'],
 	['Sound, full screen', '{M}, {F11}', ''],
 ];
+
+export const TOUCH =
+	'Gas and brake are under your right thumb. Leaning the truck and the horn are under your left. Pause, camera, start again and the ghost are in the upper right corner. A keyboard or a gamepad works as well.';

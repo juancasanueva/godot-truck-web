@@ -1,5 +1,5 @@
 ---
-import { CONTROLS, DOWNLOADS, RELEASE, SUMS, VERSION } from '../data/game';
+import { APP_STORE, CONTROLS, DOWNLOADS, RELEASE, SUMS, TOUCH, VERSION } from '../data/game';
 import Keys from './Keys.astro';
 import Shot from './Shot.astro';
 import Sign from './Sign.astro';
@@ -11,8 +11,17 @@ import Sign from './Sign.astro';
 	</div>
 	<div class="paper holes sheet">
 		<h2 id="play-title">Get the game</h2>
-		<p class="lead">It is free. Unpack the whole archive, then open the game.</p>
+		<p class="lead">It is free, on phones, tablets and computers.</p>
 		<ul class="downloads">
+			<li>
+				<Sign
+					href={APP_STORE.href}
+					title={APP_STORE.system}
+					note={APP_STORE.size}
+					aria-label={`Get it for ${APP_STORE.system}, ${APP_STORE.size}`}
+				/>
+				<p>{APP_STORE.needs}</p>
+			</li>
 			{
 				DOWNLOADS.map(({ system, href, size, needs, start, note }) => (
 					<li>
@@ -27,8 +36,10 @@ import Sign from './Sign.astro';
 				))
 			}
 		</ul>
-		<p class="hint">On Windows and Linux, keep the .pck file next to the game.</p>
-		<p>If the game runs slowly, open Settings in the menu and set Picture to Light.</p>
+		<p class="hint">
+			On a computer, unpack the whole archive, then open the game. On Windows and Linux, keep the .pck file next to it.
+		</p>
+		<p>If it runs slowly there, open Settings in the menu and set Picture to Light.</p>
 		<p class="more">
 			<a href={RELEASE}>Version {VERSION} release notes</a>
 			<a href={SUMS}>Checksums</a>
@@ -58,6 +69,8 @@ import Sign from './Sign.astro';
 				}
 			</tbody>
 		</table>
+		<h3>On iPhone and iPad</h3>
+		<p>{TOUCH}</p>
 	</div>
 </section>
 
@@ -128,6 +141,15 @@ import Sign from './Sign.astro';
 	.hint {
 		padding-top: 0.875rem;
 		border-top: 1px solid var(--rule);
+	}
+
+	h3 {
+		margin-top: 1.5rem;
+		font-size: 1.5rem;
+	}
+
+	h3 + p {
+		margin-top: 0.5rem;
 	}
 
 	table {

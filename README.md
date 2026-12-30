@@ -30,6 +30,8 @@ Without it the page works, but its share picture has no full address. On Vercel 
 
 Change `VERSION` in `src/data/game.ts`, then check the file names and sizes next to it against the release.
 
+The App Store updates by itself. `APP_STORE`, in the same file, holds the link, the size and the oldest devices of its listing.
+
 ## Where things are
 
 | Path | What is there |
